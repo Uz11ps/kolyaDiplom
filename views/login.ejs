@@ -1,0 +1,104 @@
+<%- include('partials/header', { title: 'Вход в систему' }) %>
+
+<div class="container">
+    <div class="auth-form">
+        <h1 class="auth-title">Вход в систему</h1>
+        
+        <% if (error) { %>
+            <div class="error-alert">
+                <%= error %>
+            </div>
+        <% } %>
+        
+        <% if (success) { %>
+            <div class="success-alert">
+                <%= success %>
+            </div>
+        <% } %>
+        
+        <form action="/login" method="POST">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <button type="submit" class="button button-primary">Войти</button>
+        </form>
+        
+        <div class="auth-links">
+            <p>Еще нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-form {
+        max-width: 500px;
+        margin: 50px auto;
+        padding: 30px;
+        background: var(--background-light);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+    }
+    
+    .auth-title {
+        text-align: center;
+        margin-bottom: 30px;
+        color: var(--primary-light);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-secondary);
+    }
+    
+    .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--border-color);
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-primary);
+        border-radius: 4px;
+    }
+    
+    .button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+    }
+    
+    .auth-links {
+        margin-top: 20px;
+        text-align: center;
+    }
+    
+    .error-alert {
+        background: rgba(255, 0, 0, 0.1);
+        color: var(--accent-color);
+        padding: 10px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    
+    .success-alert {
+        background: rgba(0, 255, 0, 0.1);
+        color: #28a745;
+        padding: 10px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+</style>
+
+<%- include('partials/footer') %> 

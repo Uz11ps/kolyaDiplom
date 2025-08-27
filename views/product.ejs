@@ -1,0 +1,205 @@
+<%- include('partials/header') %>
+
+<div class="container">
+    <div class="breadcrumbs">
+        <a href="/">Главная</a> &gt;
+        <a href="/category/<%= product.CategoryID %>"><%= product.CategoryName %></a> &gt;
+        <span><%= product.ProductName %></span>
+    </div>
+    
+    <div class="product-detail">
+        <div class="product-gallery">
+            <div class="product-main-image">
+                <img src="<%= product.ImageURL || '/images/placeholder.jpg' %>" alt="<%= product.ProductName %>">
+                <% if (product.IsNew) { %>
+                    <span class="badge new">Новинка</span>
+                <% } %>
+                <% if (product.IsSale) { %>
+                    <span class="badge sale">Скидка</span>
+                <% } %>
+            </div>
+        </div>
+        
+        <div class="product-info">
+            <h1 class="product-title"><%= product.ProductName %></h1>
+            
+            <div class="product-price">
+                <% if (product.OldPrice) { %>
+                    <span class="old-price"><%= product.OldPrice %> руб.</span>
+                <% } %>
+                <span class="current-price"><%= product.Price %> руб.</span>
+            </div>
+            
+            <div class="product-description">
+                <p><%= product.Description %></p>
+            </div>
+            
+            <div class="product-sizes">
+                <h3>Размеры:</h3>
+                <div class="size-buttons">
+                    <% sizes.forEach(size => { %>
+                        <button class="size-btn" data-size="<%= size.SizeID %>"><%= size.SizeName %></button>
+                    <% }) %>
+                </div>
+                <p class="size-info">В наличии: <span id="size-quantity">выберите размер</span></p>
+            </div>
+            
+            <div class="product-quantity">
+                <h3>Количество:</h3>
+                <div class="quantity-selector">
+                    <button class="quantity-btn quantity-minus">-</button>
+                    <input type="number" id="quantity" value="1" min="1" max="10">
+                    <button class="quantity-btn quantity-plus">+</button>
+                </div>
+            </div>
+            
+            <div class="product-actions">
+                <button id="add-to-cart" class="button button-primary" disabled>
+                    <i class="fas fa-shopping-cart"></i> Добавить в корзину
+                </button>
+            </div>
+            
+            <div class="product-details">
+                <h3>Информация о товаре:</h3>
+                <ul>
+                    <li><strong>Категория:</strong> <%= product.CategoryName %></li>
+                    <li><strong>Артикул:</strong> <%= product.ProductID %>-<%= product.CategoryID %></li>
+                    <li><strong>Наличие:</strong> <%= product.InStock > 0 ? 'В наличии' : 'Нет в наличии' %></li>
+                    <li><strong>Добавлен:</strong> <%= new Date(product.DateAdded).toLocaleDateString() %></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Данные о размерах и количестве
+        const sizes = [
+            <% sizes.forEach(size => { %>
+                {
+                    id: <%= size.SizeID %>,
+                    name: '<%= size.SizeName %>',
+                    quantity: <%= size.Quantity %>
+                },
+            <% }) %>
+        ];
+        
+        let selectedSize = null;
+        const quantityInput = document.getElementById('quantity');
+        const addToCartBtn = document.getElementById('add-to-cart');
+        const sizeQuantityDisplay = document.getElementById('size-quantity');
+        
+        // Обработчики кнопок выбора размера
+        document.querySelectorAll('.size-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // Сбрасываем активные кнопки
+                document.querySelectorAll('.size-btn').forEach(btn => btn.classList.remove('active'));
+                
+                // Активируем текущую кнопку
+                this.classList.add('active');
+                
+                // Устанавливаем выбранный размер
+                selectedSize = sizes.find(size => size.id === parseInt(this.dataset.size));
+                
+                // Обновляем информацию о наличии
+                sizeQuantityDisplay.textContent = selectedSize.quantity + ' шт.';
+                
+                // Устанавливаем максимальное количество
+                quantityInput.max = selectedSize.quantity;
+                quantityInput.value = 1;
+                
+                // Активируем кнопку добавления в корзину
+                addToCartBtn.disabled = false;
+            });
+        });
+        
+        // Обработчик изменения количества
+        quantityInput.addEventListener('change', function() {
+            if (selectedSize) {
+                // Проверяем минимальное значение
+                if (parseInt(this.value) < 1) {
+                    this.value = 1;
+                }
+                
+                // Проверяем максимальное значение
+                if (parseInt(this.value) > selectedSize.quantity) {
+                    this.value = selectedSize.quantity;
+                }
+            }
+        });
+        
+        // Обработчики кнопок +/-
+        document.querySelector('.quantity-minus').addEventListener('click', function() {
+            let currentValue = parseInt(quantityInput.value);
+            if (currentValue > 1) {
+                quantityInput.value = currentValue - 1;
+            }
+        });
+        
+        document.querySelector('.quantity-plus').addEventListener('click', function() {
+            let currentValue = parseInt(quantityInput.value);
+            if (selectedSize && currentValue < selectedSize.quantity) {
+                quantityInput.value = currentValue + 1;
+            }
+        });
+        
+        // Обработчик добавления в корзину
+        addToCartBtn.addEventListener('click', function() {
+            if (!selectedSize) {
+                alert('Пожалуйста, выберите размер');
+                return;
+            }
+            
+            const quantity = parseInt(quantityInput.value);
+            
+            // Создаем объект товара для корзины
+            const cartItem = {
+                productId: <%= product.ProductID %>,
+                name: '<%= product.ProductName %>',
+                price: <%= product.Price %>,
+                image: '<%= product.ImageURL || "/images/placeholder.jpg" %>',
+                sizeId: selectedSize.id,
+                sizeName: selectedSize.name,
+                quantity: quantity
+            };
+            
+            // Получаем текущую корзину из localStorage
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            
+            // Проверяем, нет ли уже этого товара с таким размером в корзине
+            const existingItemIndex = cart.findIndex(item => 
+                item.productId === cartItem.productId && item.sizeId === cartItem.sizeId
+            );
+            
+            if (existingItemIndex !== -1) {
+                // Если товар уже есть, увеличиваем количество
+                cart[existingItemIndex].quantity += quantity;
+            } else {
+                // Если товара нет, добавляем новый
+                cart.push(cartItem);
+            }
+            
+            // Сохраняем корзину в localStorage
+            localStorage.setItem('cart', JSON.stringify(cart));
+            
+            // Обновляем счетчик товаров в корзине
+            updateCartCount();
+            
+            // Показываем уведомление
+            alert('Товар добавлен в корзину!');
+        });
+        
+        // Функция обновления счетчика товаров в корзине
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.querySelector('.cart-count').textContent = totalItems;
+        }
+        
+        // Обновляем счетчик при загрузке страницы
+        updateCartCount();
+    });
+</script>
+
+<%- include('partials/footer') %> 

@@ -1,0 +1,350 @@
+<%- include('partials/header', { title: 'Личный кабинет' }) %>
+
+<div class="container">
+    <% if (success) { %>
+        <div class="alert alert-success">
+            <%= success %>
+        </div>
+    <% } %>
+    <% if (error) { %>
+        <div class="alert alert-error">
+            <%= error %>
+        </div>
+    <% } %>
+    
+    <div class="profile-container">
+        <div class="profile-sidebar">
+            <div class="profile-user-info">
+                <div class="profile-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <h2 class="profile-username"><%= user.username %></h2>
+                <p class="profile-email"><%= user.email %></p>
+                <a href="/logout" class="button button-secondary">Выйти</a>
+            </div>
+            
+            <div class="profile-nav">
+                <ul>
+                    <li class="active"><a href="#personal-info">Личная информация</a></li>
+                    <li><a href="#change-password">Сменить пароль</a></li>
+                    <li><a href="#orders">Мои заказы</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="profile-content">
+            <section id="personal-info" class="profile-section">
+                <h2>Личная информация</h2>
+                
+                <form action="/profile/update" method="POST" class="profile-form">
+                    <div class="form-group">
+                        <label for="fullName">ФИО</label>
+                        <input type="text" id="fullName" name="fullName" value="<%= user.fullName || '' %>">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Телефон</label>
+                        <input type="tel" id="phone" name="phone" value="<%= user.phone || '' %>">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address">Адрес доставки</label>
+                        <textarea id="address" name="address" rows="3"><%= user.address || '' %></textarea>
+                    </div>
+                    
+                    <button type="submit" class="button button-primary">Сохранить изменения</button>
+                </form>
+            </section>
+            
+            <section id="change-password" class="profile-section">
+                <h2>Сменить пароль</h2>
+                
+                <form action="/profile/update" method="POST" class="profile-form">
+                    <div class="form-group">
+                        <label for="currentPassword">Текущий пароль</label>
+                        <input type="password" id="currentPassword" name="currentPassword" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="newPassword">Новый пароль</label>
+                        <input type="password" id="newPassword" name="newPassword" required>
+                        <small class="form-text">Минимум 6 символов</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirmPassword">Подтвердите новый пароль</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required>
+                    </div>
+                    
+                    <!-- Скрытые поля для передачи текущих данных пользователя -->
+                    <input type="hidden" name="fullName" value="<%= user.fullName || '' %>">
+                    <input type="hidden" name="phone" value="<%= user.phone || '' %>">
+                    <input type="hidden" name="address" value="<%= user.address || '' %>">
+                    
+                    <button type="submit" class="button button-primary">Изменить пароль</button>
+                </form>
+            </section>
+            
+            <section id="orders" class="profile-section">
+                <h2>Мои заказы</h2>
+                
+                <% if (orders && orders.length > 0) { %>
+                    <div class="orders-list">
+                        <% orders.forEach(order => { %>
+                            <div class="order-card">
+                                <div class="order-header">
+                                    <div class="order-info">
+                                        <p><strong>Заказ №<%= order.OrderID %></strong></p>
+                                        <p>Дата: <%= new Date(order.OrderDate).toLocaleDateString() %></p>
+                                    </div>
+                                    <div class="order-status">
+                                        Статус: <span class="<%= order.Status.toLowerCase().replace(' ', '-') %>"><%= order.Status %></span>
+                                    </div>
+                                </div>
+                                
+                                <div class="order-details">
+                                    <p><strong>Сумма:</strong> <%= order.TotalAmount %> руб.</p>
+                                    <p><strong>Адрес доставки:</strong> <%= order.ShippingAddress %></p>
+                                </div>
+                                
+                                <div class="order-actions">
+                                    <a href="/order/<%= order.OrderID %>" class="button button-secondary">Подробнее</a>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div class="empty-orders">
+                        <p>У вас пока нет заказов</p>
+                        <a href="/products" class="button button-primary">Начать покупки</a>
+                    </div>
+                <% } %>
+            </section>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-container {
+        display: flex;
+        gap: 30px;
+        margin: 30px 0;
+    }
+    
+    .profile-sidebar {
+        width: 300px;
+        background: var(--background-light);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    
+    .profile-user-info {
+        padding: 30px;
+        text-align: center;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .profile-avatar {
+        font-size: 5rem;
+        color: var(--primary-light);
+        margin-bottom: 15px;
+    }
+    
+    .profile-username {
+        margin-bottom: 5px;
+        color: var(--text-primary);
+    }
+    
+    .profile-email {
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+    }
+    
+    .profile-nav ul {
+        list-style: none;
+    }
+    
+    .profile-nav li {
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .profile-nav li:last-child {
+        border-bottom: none;
+    }
+    
+    .profile-nav a {
+        display: block;
+        padding: 15px 20px;
+        color: var(--text-primary);
+        transition: all 0.3s ease;
+    }
+    
+    .profile-nav a:hover {
+        background: rgba(112, 40, 228, 0.1);
+    }
+    
+    .profile-nav li.active a {
+        background: rgba(112, 40, 228, 0.2);
+        color: var(--primary-light);
+        border-left: 3px solid var(--primary-color);
+    }
+    
+    .profile-content {
+        flex: 1;
+    }
+    
+    .profile-section {
+        background: var(--background-light);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 30px;
+        margin-bottom: 30px;
+    }
+    
+    .profile-section h2 {
+        margin-bottom: 20px;
+        color: var(--primary-light);
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .profile-form .button {
+        margin-top: 10px;
+    }
+    
+    .orders-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .order-card {
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 15px;
+        background: rgba(0, 0, 0, 0.2);
+    }
+    
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .order-status {
+        font-weight: bold;
+    }
+    
+    .order-status .pending {
+        color: #ffc107;
+    }
+    
+    .order-status .processing {
+        color: #17a2b8;
+    }
+    
+    .order-status .shipped {
+        color: #28a745;
+    }
+    
+    .order-status .delivered {
+        color: #28a745;
+    }
+    
+    .order-status .cancelled {
+        color: #dc3545;
+    }
+    
+    .order-details {
+        margin-bottom: 15px;
+    }
+    
+    .order-actions {
+        text-align: right;
+    }
+    
+    .empty-orders {
+        text-align: center;
+        padding: 30px 0;
+    }
+    
+    .empty-orders p {
+        margin-bottom: 20px;
+        color: var(--text-secondary);
+    }
+    
+    @media (max-width: 768px) {
+        .profile-container {
+            flex-direction: column;
+        }
+        
+        .profile-sidebar {
+            width: 100%;
+        }
+    }
+    
+    .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+    }
+    
+    .alert-success {
+        background-color: rgba(40, 167, 69, 0.2);
+        border: 1px solid #28a745;
+        color: #28a745;
+    }
+    
+    .alert-error {
+        background-color: rgba(220, 53, 69, 0.2);
+        border: 1px solid #dc3545;
+        color: #dc3545;
+    }
+    
+    .form-text {
+        font-size: 0.8rem;
+        margin-top: 5px;
+        color: var(--text-secondary);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Навигация по вкладкам в профиле
+        const navItems = document.querySelectorAll('.profile-nav li');
+        const sections = document.querySelectorAll('.profile-section');
+        
+        navItems.forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Убираем активный класс у всех элементов
+                navItems.forEach(i => i.classList.remove('active'));
+                
+                // Добавляем активный класс к текущему элементу
+                this.classList.add('active');
+                
+                // Скрываем все секции
+                sections.forEach(section => {
+                    section.style.display = 'none';
+                });
+                
+                // Показываем нужную секцию
+                const targetId = this.querySelector('a').getAttribute('href').substring(1);
+                document.getElementById(targetId).style.display = 'block';
+            });
+        });
+        
+        // По умолчанию показываем первую секцию и делаем активным первый пункт меню
+        sections.forEach((section, index) => {
+            if (index !== 0) {
+                section.style.display = 'none';
+            }
+        });
+    });
+</script>
+
+<%- include('partials/footer') %> 

@@ -1,0 +1,72 @@
+<%- include('partials/header', { title: 'Ошибка' }) %>
+
+<div class="container">
+    <div class="error-container">
+        <div class="error-icon">
+            <i class="fas fa-exclamation-circle"></i>
+        </div>
+        <h1 class="error-title">Ошибка</h1>
+        <p class="error-message"><%= message %></p>
+        
+        <% if (error && error.status) { %>
+            <p class="error-code">Код ошибки: <%= error.status %></p>
+        <% } %>
+        
+        <div class="error-actions">
+            <a href="/" class="button button-primary">Вернуться на главную</a>
+            <a href="javascript:history.back()" class="button button-secondary">Вернуться назад</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .error-container {
+        max-width: 600px;
+        margin: 50px auto;
+        text-align: center;
+        padding: 30px;
+        background: var(--background-light);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+    }
+    
+    .error-icon {
+        font-size: 5rem;
+        color: var(--accent-color);
+        margin-bottom: 20px;
+    }
+    
+    .error-title {
+        font-size: 2rem;
+        color: var(--primary-light);
+        margin-bottom: 15px;
+    }
+    
+    .error-message {
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+    }
+    
+    .error-code {
+        font-family: monospace;
+        padding: 5px 10px;
+        background: rgba(0, 0, 0, 0.1);
+        border-radius: 4px;
+        display: inline-block;
+        margin-bottom: 20px;
+    }
+    
+    .error-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+    
+    @media (max-width: 576px) {
+        .error-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<%- include('partials/footer') %> 

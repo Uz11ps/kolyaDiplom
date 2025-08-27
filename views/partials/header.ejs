@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | ShopStyle</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <!-- Font Awesome для иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <a href="/">
+                    <h1>ShopStyle</h1>
+                </a>
+            </div>
+            
+            <div class="search-form">
+                <form action="/search" method="GET">
+                    <input type="text" name="q" placeholder="Поиск товаров...">
+                    <button type="submit"><i class="fas fa-search"></i></button>
+                </form>
+            </div>
+            
+            <div class="nav-menu">
+                <ul>
+                    <li><a href="/">Главная</a></li>
+                    <li><a href="/products">Все товары</a></li>
+                    <li class="dropdown">
+                        <a href="#">Категории <i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-content">
+                            <% if (locals.categories) { %>
+                                <% categories.forEach(category => { %>
+                                    <a href="/category/<%= category.CategoryID %>"><%= category.CategoryName %></a>
+                                <% }) %>
+                            <% } %>
+                        </div>
+                    </li>
+                    <% if (locals.user) { %>
+                        <li><a href="/profile">Мой профиль</a></li>
+                        <li><a href="/logout">Выйти</a></li>
+                    <% } else { %>
+                        <li><a href="/login">Войти</a></li>
+                        <li><a href="/register">Регистрация</a></li>
+                    <% } %>
+                </ul>
+            </div>
+            
+            <div class="cart-icon">
+                <a href="#" id="cart-button">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основное содержимое -->
+    <main class="main-content"> 

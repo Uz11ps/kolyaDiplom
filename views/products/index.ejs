@@ -1,0 +1,157 @@
+<%- include('../partials/header', { title: 'Товары' }) %>
+
+<div class="container">
+    <h1 class="page-title">Все товары</h1>
+    
+    <% if (searchTerm) { %>
+        <p class="search-query">Результаты поиска по запросу: "<%= searchTerm %>"</p>
+    <% } %>
+    
+    <% if (products && products.length > 0) { %>
+        <div class="products-grid">
+            <% products.forEach(product => { %>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="<%= product.ImageURL %>" alt="<%= product.ProductName %>">
+                        <% if (product.IsSale) { %>
+                            <span class="product-badge sale">Скидка</span>
+                        <% } %>
+                        <% if (product.IsNew) { %>
+                            <span class="product-badge new">Новинка</span>
+                        <% } %>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name"><%= product.ProductName %></h3>
+                        <p class="product-category"><%= product.CategoryName %></p>
+                        <div class="product-price">
+                            <% if (product.OldPrice) { %>
+                                <span class="old-price"><%= product.OldPrice %> ₽</span>
+                            <% } %>
+                            <span class="current-price"><%= product.Price %> ₽</span>
+                        </div>
+                        <a href="/product/<%= product.ProductID %>" class="button button-primary">Подробнее</a>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } else { %>
+        <div class="empty-results">
+            <p>Товары не найдены.</p>
+            <p>Попробуйте изменить условия поиска или перейдите в категории.</p>
+            <a href="/" class="button button-primary">Вернуться на главную</a>
+        </div>
+    <% } %>
+</div>
+
+<style>
+    .page-title {
+        margin: 30px 0;
+        text-align: center;
+        color: var(--primary-light);
+    }
+    
+    .search-query {
+        text-align: center;
+        margin-bottom: 30px;
+        color: var(--text-secondary);
+    }
+    
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 30px;
+        margin-bottom: 50px;
+    }
+    
+    .product-card {
+        background: var(--background-light);
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .product-img {
+        position: relative;
+        height: 250px;
+        overflow: hidden;
+    }
+    
+    .product-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .product-badge {
+        position: absolute;
+        top: 10px;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+    
+    .product-badge.sale {
+        right: 10px;
+        background: var(--accent-color);
+        color: white;
+    }
+    
+    .product-badge.new {
+        left: 10px;
+        background: var(--primary-color);
+        color: white;
+    }
+    
+    .product-info {
+        padding: 20px;
+    }
+    
+    .product-name {
+        margin-bottom: 5px;
+        font-size: 1.2rem;
+        color: var(--text-primary);
+    }
+    
+    .product-category {
+        color: var(--text-secondary);
+        margin-bottom: 10px;
+        font-size: 0.9rem;
+    }
+    
+    .product-price {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .old-price {
+        color: var(--text-secondary);
+        text-decoration: line-through;
+        margin-right: 10px;
+        font-size: 0.9rem;
+    }
+    
+    .current-price {
+        color: var(--accent-color);
+        font-weight: bold;
+    }
+    
+    .empty-results {
+        text-align: center;
+        padding: 50px 0;
+    }
+    
+    .empty-results p {
+        margin-bottom: 20px;
+        color: var(--text-secondary);
+    }
+</style>
+
+<%- include('../partials/footer') %> 

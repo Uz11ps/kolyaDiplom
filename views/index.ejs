@@ -1,0 +1,147 @@
+<%- include('partials/header', { title: 'Главная' }) %>
+
+<!-- Баннер -->
+<div class="banner">
+    <div class="banner-content">
+        <h1>ShopStyle</h1>
+        <p>Стильная одежда для стильных людей</p>
+        <a href="#products" class="button button-primary">Смотреть товары</a>
+    </div>
+</div>
+
+<!-- Категории -->
+<section class="categories-section">
+    <div class="container">
+        <h2 class="section-title">Категории</h2>
+        <div class="categories-grid">
+            <% categories.forEach(category => { %>
+                <a href="/category/<%= category.CategoryID %>" class="category-card">
+                    <div class="category-image" style="background-image: url('<%= category.ImageURL || '/images/placeholder.jpg' %>')"></div>
+                    <h3><%= category.CategoryName %></h3>
+                </a>
+            <% }) %>
+        </div>
+    </div>
+</section>
+
+<!-- Фильтры и товары -->
+<section class="products-section" id="products">
+    <div class="container">
+        <h2 class="section-title">Наши товары</h2>
+        
+        <div class="filters-and-products">
+            <!-- Фильтры -->
+            <div class="filters">
+                <div class="filter-group">
+                    <h3 class="filter-title">Цена</h3>
+                    <div class="price-inputs">
+                        <input type="number" id="minPrice" placeholder="От" min="0">
+                        <input type="number" id="maxPrice" placeholder="До" min="0">
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <h3 class="filter-title">Категории</h3>
+                    <% categories.forEach(category => { %>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="category-<%= category.CategoryID %>" class="category-filter" value="<%= category.CategoryID %>">
+                            <label for="category-<%= category.CategoryID %>"><%= category.CategoryName %></label>
+                        </div>
+                    <% }) %>
+                </div>
+                
+                <div class="filter-group">
+                    <h3 class="filter-title">Размеры</h3>
+                    <div class="size-buttons">
+                        <button class="size-btn" data-size="1">XS</button>
+                        <button class="size-btn" data-size="2">S</button>
+                        <button class="size-btn" data-size="3">M</button>
+                        <button class="size-btn" data-size="4">L</button>
+                        <button class="size-btn" data-size="5">XL</button>
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <h3 class="filter-title">Состояние</h3>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="new-filter" class="state-filter" value="new">
+                        <label for="new-filter">Новинки</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="sale-filter" class="state-filter" value="sale">
+                        <label for="sale-filter">Скидки</label>
+                    </div>
+                </div>
+                
+                <button id="apply-filters" class="button button-primary">Применить фильтры</button>
+                <button id="reset-filters" class="button button-secondary">Сбросить</button>
+            </div>
+            
+            <!-- Товары -->
+            <div class="products-grid" id="products-container">
+                <% products.forEach(product => { %>
+                    <a href="/product/<%= product.ProductID %>" class="product-card" 
+                        data-id="<%= product.ProductID %>" 
+                        data-price="<%= product.Price %>" 
+                        data-category="<%= product.CategoryID %>"
+                        data-new="<%= product.IsNew ? 'true' : 'false' %>"
+                        data-sale="<%= product.IsSale ? 'true' : 'false' %>">
+                        
+                        <div class="product-image">
+                            <img src="<%= product.ImageURL || '/images/placeholder.jpg' %>" alt="<%= product.ProductName %>">
+                            <% if (product.IsNew) { %>
+                                <span class="badge new">Новинка</span>
+                            <% } %>
+                            <% if (product.IsSale) { %>
+                                <span class="badge sale">Скидка</span>
+                            <% } %>
+                        </div>
+                        
+                        <div class="product-info">
+                            <h3 class="product-title"><%= product.ProductName %></h3>
+                            <div class="product-price">
+                                <% if (product.OldPrice) { %>
+                                    <span class="old-price"><%= product.OldPrice %> руб.</span>
+                                <% } %>
+                                <span class="current-price"><%= product.Price %> руб.</span>
+                            </div>
+                        </div>
+                    </a>
+                <% }) %>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Преимущества -->
+<section class="features-section">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-truck"></i>
+                <h3>Быстрая доставка</h3>
+                <p>Доставка по России от 1 до 3 дней</p>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Гарантия качества</h3>
+                <p>Все товары сертифицированы</p>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-undo"></i>
+                <h3>Возврат товара</h3>
+                <p>14 дней на возврат товара</p>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-headset"></i>
+                <h3>Поддержка 24/7</h3>
+                <p>Круглосуточная техническая поддержка</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<%- include('partials/footer') %> 

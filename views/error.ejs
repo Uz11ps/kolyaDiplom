@@ -1,0 +1,41 @@
+<%- include('partials/header', { title: title || 'Ошибка' }) %>
+
+<div class="container">
+    <div class="error-page">
+        <h1>Ошибка</h1>
+        <div class="error-message">
+            <h2><%= message %></h2>
+            <% if (error && error.status) { %>
+                <p>Статус: <%= error.status %></p>
+            <% } %>
+        </div>
+        <a href="/" class="button button-primary">Вернуться на главную</a>
+    </div>
+</div>
+
+<style>
+    .error-page {
+        text-align: center;
+        padding: 50px 0;
+    }
+    
+    .error-page h1 {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        color: var(--accent-color);
+    }
+    
+    .error-message {
+        background: var(--background-light);
+        padding: 30px;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        margin-bottom: 30px;
+    }
+    
+    .error-message h2 {
+        margin-bottom: 15px;
+    }
+</style>
+
+<%- include('partials/footer') %> 
